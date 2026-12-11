@@ -39,7 +39,7 @@
             <li><kbd>↑</kbd> rotar</li>
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
-            <li><kbd>P</kbd> pausa</li>
+            <li><kbd>P</kbd>/<kbd>Esc</kbd> pausa</li>
           </ul>
         </div>
 
@@ -52,6 +52,28 @@
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
         <button id="restart-btn">Reiniciar</button>
+      </div>
+    </div>
+
+    <!-- Menú de pausa (P / Esc) -->
+    <div id="pause-menu" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-menu-title">
+      <div class="overlay-box pause-box">
+        <p id="pause-menu-title">PAUSA</p>
+        <button id="pause-resume-btn" type="button" class="pause-btn pause-btn-primary">Reanudar</button>
+        <button id="pause-restart-btn" type="button" class="pause-btn">Reiniciar</button>
+        <button id="pause-controls-btn" type="button" class="pause-btn" aria-expanded="false" aria-controls="pause-controls-list">Ver controles</button>
+        <ul id="pause-controls-list" class="pause-controls hidden">
+          <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+          <li><kbd>↑</kbd>/<kbd>X</kbd> rotar</li>
+          <li><kbd>↓</kbd> bajar (soft drop)</li>
+          <li><kbd>Space</kbd> caída (hard drop)</li>
+          <li><kbd>P</kbd>/<kbd>Esc</kbd> pausa / reanudar</li>
+        </ul>
+        <label class="pause-level" for="start-level-select">
+          Nivel inicial
+          <select id="start-level-select"></select>
+        </label>
+        <p class="pause-hint">Se aplica en la próxima partida (o al pulsar Reiniciar).</p>
       </div>
     </div>
     </div>

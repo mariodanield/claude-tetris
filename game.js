@@ -120,7 +120,7 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
+    level = Math.max(startLevel, Math.floor(lines / 10) + 1);
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
   }
@@ -244,13 +244,12 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    closePauseMenu();
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    openPauseMenu();
   }
 }
 
@@ -275,23 +274,29 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  startLevel = savedStartLevel;
+  level = startLevel;
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = Math.max(100, 1000 - (level - 1) * 90);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  closePauseMenu();
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (!e.repeat) togglePause();
+    return;
+  }
   if (paused || gameOver) return;
+  if (isGameInputBlocked(e)) return;
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) current.x--;
@@ -342,5 +347,92 @@ themeToggle.addEventListener('click', () => {
 let savedTheme = 'dark';
 try { savedTheme = localStorage.getItem('theme') || 'dark'; } catch (_) {}
 applyTheme(savedTheme);
+
+// ---------------------------------------------------------------------------
+// Menú de pausa (P / Escape): reanudar, reiniciar, controles y nivel inicial.
+// ---------------------------------------------------------------------------
+
+const pauseMenu = document.getElementById('pause-menu');
+const pauseResumeBtn = document.getElementById('pause-resume-btn');
+const pauseRestartBtn = document.getElementById('pause-restart-btn');
+const pauseControlsBtn = document.getElementById('pause-controls-btn');
+const pauseControlsList = document.getElementById('pause-controls-list');
+const startLevelSelect = document.getElementById('start-level-select');
+
+const MIN_START_LEVEL = 1;
+const MAX_START_LEVEL = 10;
+const RESUME_INPUT_GRACE_MS = 200;
+
+// savedStartLevel: valor elegido en el menú (persistido).
+// startLevel: nivel con el que empezó la partida en curso (lo fija init()).
+let savedStartLevel = MIN_START_LEVEL;
+let startLevel = MIN_START_LEVEL;
+let inputBlockedUntil = 0;
+const keysHeldFromMenu = new Set();
+
+function clampStartLevel(value) {
+  const n = parseInt(value, 10);
+  if (Number.isNaN(n)) return MIN_START_LEVEL;
+  return Math.min(MAX_START_LEVEL, Math.max(MIN_START_LEVEL, n));
+}
+
+try { savedStartLevel = clampStartLevel(localStorage.getItem('startLevel')); } catch (_) {}
+
+for (let lv = MIN_START_LEVEL; lv <= MAX_START_LEVEL; lv++) {
+  const opt = document.createElement('option');
+  opt.value = String(lv);
+  opt.textContent = String(lv);
+  startLevelSelect.appendChild(opt);
+}
+startLevelSelect.value = String(savedStartLevel);
+
+function openPauseMenu() {
+  pauseMenu.classList.remove('hidden');
+  pauseResumeBtn.focus();
+}
+
+function closePauseMenu() {
+  if (pauseMenu.contains(document.activeElement)) document.activeElement.blur();
+  pauseMenu.classList.add('hidden');
+  // Evita que teclas pulsadas/mantenidas en el menú muevan la pieza al volver.
+  inputBlockedUntil = performance.now() + RESUME_INPUT_GRACE_MS;
+}
+
+function isGameInputBlocked(e) {
+  if (performance.now() < inputBlockedUntil) return true;
+  if (e.repeat && keysHeldFromMenu.has(e.code)) return true;
+  return false;
+}
+
+// Registra las teclas pulsadas con el menú abierto para ignorar su autorepetición después.
+document.addEventListener('keydown', e => {
+  if (paused) keysHeldFromMenu.add(e.code);
+});
+document.addEventListener('keyup', e => {
+  keysHeldFromMenu.delete(e.code);
+});
+window.addEventListener('blur', () => keysHeldFromMenu.clear());
+
+pauseResumeBtn.addEventListener('click', () => {
+  pauseResumeBtn.blur();
+  if (paused) togglePause();
+});
+
+pauseRestartBtn.addEventListener('click', () => {
+  pauseRestartBtn.blur();
+  init();
+});
+
+pauseControlsBtn.addEventListener('click', () => {
+  const expanded = pauseControlsBtn.getAttribute('aria-expanded') === 'true';
+  pauseControlsBtn.setAttribute('aria-expanded', String(!expanded));
+  pauseControlsList.classList.toggle('hidden', expanded);
+});
+
+startLevelSelect.addEventListener('change', () => {
+  savedStartLevel = clampStartLevel(startLevelSelect.value);
+  startLevelSelect.value = String(savedStartLevel);
+  try { localStorage.setItem('startLevel', String(savedStartLevel)); } catch (_) {}
+});
 
 init();
