@@ -43,6 +43,8 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Pantalla de inicio** con botón _Jugar_ y la tabla de records.
+- **Tabla de records local** (top 5) guardada en `localStorage`, con nombre del jugador, mejor combo y líneas máximas.
 
 ---
 
@@ -86,6 +88,20 @@ Después abre `http://localhost:8000` en el navegador.
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
+| `Enter`   | Empezar partida desde la pantalla de inicio / guardar el nombre del récord |
+
+---
+
+## Records
+
+Las mejores puntuaciones se guardan en el navegador (`localStorage`), así que se conservan entre sesiones pero son locales a ese navegador.
+
+- Al abrir el juego aparece la **pantalla de inicio** con el **top 5** (nombre, puntos, líneas, nivel y combo) o _"Sin records todavía"_, además del **mejor combo** y las **líneas máximas** de todas las partidas.
+- Un **combo** cuenta las piezas seguidas que limpian al menos una línea; vuelve a 0 cuando una pieza se fija sin limpiar nada.
+- En el **Game Over** se muestran la puntuación, las líneas y el combo máximo de la partida. Si la puntuación entra en el top 5 aparece **¡Nuevo récord!** con un campo para el nombre (máx. 12 caracteres, prellenado con el último usado). Pulsa **Guardar** o `Enter` y la nueva fila queda resaltada en la tabla.
+- **Borrar records** pide confirmación (_¿Seguro? Sí / No_) y elimina el top 5 y las estadísticas.
+
+Claves usadas en `localStorage`: `records` (top 5), `recordStats` (`bestCombo` y `maxLines` históricos) y `lastName` (último nombre usado).
 
 ---
 
@@ -99,7 +115,8 @@ Define la estructura visual:
 
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
-- Un overlay para los estados **PAUSA** y **GAME OVER**.
+- Un overlay para los estados **PAUSA** y **GAME OVER** (con el formulario de nuevo récord y la tabla de records).
+- La **pantalla de inicio** (`#start-screen`) con el botón _Jugar_ y la tabla de records.
 
 ### 2. `style.css`
 
@@ -122,6 +139,8 @@ Contiene toda la lógica del juego. A grandes rasgos:
 ### Flujo del juego
 
 ```
+showStartScreen()                   → tablero vacío + tabla de records
+  ↓ (Jugar / Enter)
 init()
   ├─ createBoard()                  → matriz vacía
   ├─ next = randomPiece()

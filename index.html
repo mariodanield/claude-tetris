@@ -40,6 +40,7 @@
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
             <li><kbd>P</kbd> pausa</li>
+            <li><kbd>Enter</kbd> jugar / guardar</li>
           </ul>
         </div>
 
@@ -51,7 +52,29 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <!-- Records: resumen de la partida, nuevo récord y tabla (solo en game over) -->
+        <div id="gameover-records" class="gameover-records" hidden>
+          <p id="overlay-stats" class="overlay-stats"></p>
+          <div id="new-record" class="new-record" hidden>
+            <p class="new-record-title">¡Nuevo récord!</p>
+            <div class="new-record-form">
+              <input id="record-name" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Tu nombre" aria-label="Nombre del jugador" />
+              <button id="save-record-btn" type="button">Guardar</button>
+            </div>
+          </div>
+          <div id="gameover-records-panel" class="records-panel"></div>
+        </div>
         <button id="restart-btn">Reiniciar</button>
+      </div>
+    </div>
+
+    <!-- Pantalla de inicio con la tabla de records -->
+    <div id="start-screen" class="overlay start-screen">
+      <div class="overlay-box">
+        <p class="start-title">TETRIS</p>
+        <button id="play-btn" type="button">Jugar</button>
+        <p class="start-hint">o pulsa <kbd>Enter</kbd></p>
+        <div class="records-panel"></div>
       </div>
     </div>
     </div>
